@@ -4,9 +4,9 @@ Talat (ຕະຫຼາດ) is a handwritten display font for Lao, Thai, Khmer an
 Licensed under the SIL Open Font License 1.1.
 
 Sources
-- Outlines derived from Noto Sans Lao / Lao Looped / Serif Lao, Noto Sans Thai / Thai Looped / Serif Thai,
-  Noto Sans Khmer / Serif Khmer and Noto Sans (Copyright 2022 The Noto Project Authors, SIL OFL 1.1, no Reserved Font Name).
+- Outlines derived from Noto Sans Lao, Noto Sans Thai, Noto Sans Khmer and Noto Sans (Copyright 2022 The Noto Project Authors, SIL OFL 1.1, no Reserved Font Name).
 - Style inspired by Itim, Mali, Caveat (no outlines copied).
 
 ChangeLog
+2026-12-06 (0.110) QA & localization polish: shaped-cluster vertical metrics (zero tone-mark clipping), accurate base copyright/credits, Regular weight class 400, 23 Latin case-mapping counterparts, preserved GSUB stylistic-set names, unhinted prep/gasp smart dropout, and EN/Lao/Thai/Khmer page copy fixes.
 2026-10-23 (0.100) First beta: generated with the fontlab-mcp pen engine.

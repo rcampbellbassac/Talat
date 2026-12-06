@@ -1,6 +1,6 @@
 # Talat ຕະຫຼາດ
 
-**A free handwritten display font for Lao, Thai, Khmer and English.** Free and open source under the [SIL Open Font License 1.1](OFL.txt). **Status: beta (version 0.100).**
+**A free handwritten display font for Lao, Thai, Khmer and English.** Free and open source under the [SIL Open Font License 1.1](OFL.txt). **Status: beta (version 0.110).**
 
 [Try it online](https://rcampbellbassac.github.io/Talat/) · [Download](https://github.com/rcampbellbassac/Talat/releases/latest/download/Talat.zip) · [ລາວ](#ລາວ) · [ไทย](#ไทย) · [ខ្មែរ](#ខ្មែរ)
 
@@ -34,9 +34,9 @@ Designed by Robert Martin Campbell. Letters derived from Noto Sans Lao, Noto San
 
 **ຟອນພາດຫົວແບບລາຍມືຂຽນຟຣີ ສຳລັບພາສາລາວ, ໄທ, ຂະເໝນ ແລະ ອັງກິດ.**
 
-ຊື່ Talat (ຕະຫຼາດ) ໝາຍເຖິງຕະຫຼາດ ຄືກັບຕົວໜັງສືບິກເຟິດທີ່ຂຽນໃສ່ປ້າຍລາຄາຕາມຮ້ານຄ້າ. ຕົວອັກສອນຖືກວາດດ້ວຍການຈຳລອງບິກເຟິດ (Marker) ບົນໂຄງສ້າງຟອນ Noto ແບບບາງ ໂດຍໄດ້ແຮງບັນດານໃຈຈາກ Itim, Mali ແລະ Caveat.
+ຊື່ Talat (ຕະຫຼາດ) ໝາຍເຖິງຕະຫຼາດ ຄືກັບຕົວໜັງສືບິກເຟິດທີ່ຂຽນໃສ່ປ້າຍລາຄາຕາມຮ້ານຄ້າ. ຕົວອັກສອນຖືກແຕ້ມດ້ວຍການຈຳລອງບິກເຟິດ (Marker) ເທິງໂຄງສ້າງຟອນ Noto ແບບບາງ ໂດຍໄດ້ແຮງບັນດານໃຈຈາກ Itim, Mali ແລະ Caveat.
 
-> ຟອນນີ້ຍັງຢູ່ໃນລຸ້ນທົດລອງ ໂດຍສ້າງຈາກຟອນ Noto ດ້ວຍການຈຳລອງລາຍເສັ້ນປາກກາ ຫຼື ຟອຍທາສີ ຕົວອັກສອນບາງຕົວຈຶ່ງຍັງຕ້ອງປັບແຕ່ງເພີ່ມເຕີມ ຄຳແນະນຳຂອງທ່ານຈະຊ່ວຍໃຫ້ຟອນນີ້ດີຂຶ້ນ.
+> ຟອນນີ້ຍັງຢູ່ໃນລຸ້ນທົດລອງ ໂດຍສ້າງຈາກຟອນ Noto ດ້ວຍການຈຳລອງລາຍເສັ້ນປາກກາ ຫຼື ພູ່ກັນ ຕົວອັກສອນບາງຕົວຈຶ່ງຍັງຕ້ອງປັບແຕ່ງເພີ່ມເຕີມ ຄຳແນະນຳຂອງທ່ານຈະຊ່ວຍໃຫ້ຟອນນີ້ດີຂຶ້ນ.
 
 1. ດາວໂຫຼດໄຟລ໌ zip ຈາກລຸ້ນຫຼ້າສຸດ.
 2. ແຕກໄຟລ໌ zip ແລ້ວເປີດໄຟລ໌ TTF.

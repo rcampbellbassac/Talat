@@ -32,6 +32,11 @@ BASES = {
     "khmer": REF / "google-base/notosanskhmer/NotoSansKhmer[wdth,wght].ttf",
     "khmer-serif": REF / "google-base/notoserifkhmer/NotoSerifKhmer[wdth,wght].ttf",
     "latin": REF / "google-base/notosans/NotoSans[wdth,wght].ttf",
+    "latin-serif": REF / "google-base/notoserif/NotoSerif[wdth,wght].ttf",
+    # hand-lettered skeletons (static OFL fonts) for families whose style is handwriting, not Noto's
+    "latin-mali": REF / "google/mali/Mali-Regular.ttf",
+    "thai-mali": REF / "google/mali/Mali-Regular.ttf",
+    "khmer-fasthand": REF / "google/fasthand/Fasthand-Regular.ttf",
     "math": REF / "google-base/notosansmath/NotoSansMath-Regular.ttf",
     "symbols2": REF / "google-base/notosanssymbols2/NotoSansSymbols2-Regular.ttf",
 }
@@ -40,7 +45,12 @@ UNICODES = {
     "thai": list(range(0x0E01, 0x0E5C)) + [0x25CC, 0x200B, 0x200C, 0x200D],
     "khmer": list(range(0x1780, 0x1800)) + list(range(0x19E0, 0x1A00)) + [0x25CC, 0x200B, 0x200C, 0x200D],
     # Latin, combining marks, punctuation, spaces, super/subscripts, currencies, letterlike, number forms
-    "latin": (list(range(0x20, 0x7F)) + list(range(0xA0, 0x250)) + [0x02BC, 0x02C6, 0x02C7, 0x02D8, 0x02D9, 0x02DA, 0x02DB, 0x02DC, 0x02DD]
+    "latin": (list(range(0x20, 0x7F)) + list(range(0xA0, 0x250))
+              # lowercase counterparts for U+0181..U+0245 so case_mapping passes
+              + [0x0253, 0x0254, 0x0256, 0x0257, 0x0259, 0x025B, 0x0260, 0x0263, 0x0268, 0x0269,
+                 0x026F, 0x0272, 0x0275, 0x0280, 0x0283, 0x0288, 0x0289, 0x028A, 0x028B, 0x028C,
+                 0x0292, 0x2C65, 0x2C66]
+              + [0x02BC, 0x02C6, 0x02C7, 0x02D8, 0x02D9, 0x02DA, 0x02DB, 0x02DC, 0x02DD]
               + list(range(0x0300, 0x0370)) + list(range(0x1E00, 0x1F00)) + list(range(0x2000, 0x2070))
               + list(range(0x2070, 0x20A0)) + list(range(0x20A0, 0x20C1)) + list(range(0x2100, 0x2190)) + [0x0394, 0x03A9, 0x03BC, 0x03C0, 0xFEFF, 0xFFFD]),
     # practical math, arrows and geometric symbols (from Noto Sans Math, thinned to match the pen)
@@ -56,6 +66,9 @@ PRE_THIN = {"math": -25.0, "symbols2": -25.0}  # static Regular fonts: thin stro
 def _instance(path: Path, wght: float, wdth: float = 100) -> TTFont:
     vf = TTFont(path)
     if "fvar" not in vf:
+        if vf["head"].unitsPerEm != 1000:   # recipes are in 1000-unit terms and parts must share one em
+            from fontTools.ttLib.scaleUpem import scale_upem
+            scale_upem(vf, 1000)
         return vf
     axes = {a.axisTag: a for a in vf["fvar"].axes}
     loc = {"wght": max(axes["wght"].minValue, min(axes["wght"].maxValue, wght))}
@@ -158,7 +171,7 @@ def transform_anchors(tt: TTFont, xf: dict):
 
 def build_part(script: str, spec: dict, text: str | None = None) -> TTFont:
     ps = {**spec, **spec.get("per_script", {}).get(script, {})}
-    base_key = PART_BASE.get(script) or spec["bases"][script]
+    base_key = ps.get("base") or PART_BASE.get(script) or spec["bases"][script]
     tt = _instance(BASES[base_key], ps.get("wght", 100), ps.get("wdth", 100))
     _subset(tt, UNICODES[script], text)
     glyf, hmtx = tt["glyf"], tt["hmtx"]
@@ -185,6 +198,9 @@ def build_part(script: str, spec: dict, text: str | None = None) -> TTFont:
             polys, info = pen.apply_recipe_stacked(polys, recipe, seed=f"{spec['slug']}/{name}")
         else:
             polys, info = pen.apply_recipe(polys, recipe, seed=f"{spec['slug']}/{name}")
+        if not polys:  # pre-thinning or an effect ate thin ink such as the dotted circle: keep the nib-only shape
+            nib_only = [op for op in recipe if op["op"] == "nib"] or [{"op": "offset", "d": 0}]
+            polys, info = pen.apply_recipe(pen.from_ufo_points(contours), nib_only, seed=f"{spec['slug']}/{name}")
         dx = 0.0
         if adv > 0:
             dx = info["grow_left"]
@@ -276,30 +292,135 @@ def build_family(spec: dict, out_dir: Path, text: str | None = None, scripts=Non
     return out
 
 
+BASE_LABELS = {
+    "lao": "Noto Sans Lao",
+    "lao-looped": "Noto Sans Lao Looped",
+    "lao-serif": "Noto Serif Lao",
+    "thai": "Noto Sans Thai",
+    "thai-looped": "Noto Sans Thai Looped",
+    "thai-serif": "Noto Serif Thai",
+    "khmer": "Noto Sans Khmer",
+    "khmer-serif": "Noto Serif Khmer",
+    "latin": "Noto Sans",
+    "latin-serif": "Noto Serif",
+    "math": "Noto Sans Math",
+    "symbols2": "Noto Sans Symbols 2",
+}
+
+STACK_PROBES = [
+    "ນ້ຳ", "ເຂົ້າ", "ກີ້", "ປັ່ນ", "ຫຼວງພະບາງ", "ສຶກສາພຣະຄຳພີຕອນເຊົ້າ",
+    "น้ำ", "ปั่น", "กี้", "สวัสดีครับ",
+    "ក្ដី", "ស្ត្រី", "អង្គរវត្ត",
+]
+
+
+def base_names_list(spec: dict) -> list[str]:
+    bases = spec.get("bases", {})
+    names = []
+    for k in ("lao", "thai", "khmer", "latin"):
+        bk = bases.get(k)
+        if bk and bk in BASE_LABELS and BASE_LABELS[bk] not in names:
+            names.append(BASE_LABELS[bk])
+    return names or ["Noto Sans Lao", "Noto Sans Thai", "Noto Sans Khmer", "Noto Sans"]
+
+
+def derive_copyright(spec: dict) -> str:
+    names = base_names_list(spec)
+    joined = ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
+    return f"Copyright 2026 Robert Martin Campbell. Derived from {joined} (Copyright 2022 The Noto Project Authors)."
+
+
+def _shaped_vertical_extents(tt: TTFont) -> tuple[int, int]:
+    """Measure true shaped cluster yMin/yMax across stacked Lao/Thai/Khmer strings."""
+    import io
+    import uharfbuzz as hb
+
+    buf_io = io.BytesIO()
+    tt.save(buf_io)
+    blob = hb.Blob(buf_io.getvalue())
+    face = hb.Face(blob)
+    font = hb.Font(face)
+    glyf = tt["glyf"]
+    ymax, ymin = 0, 0
+    for s in STACK_PROBES:
+        hbuf = hb.Buffer()
+        hbuf.add_str(s)
+        hbuf.guess_segment_properties()
+        hb.shape(font, hbuf)
+        for info, pos in zip(hbuf.glyph_infos, hbuf.glyph_positions):
+            gname = tt.getGlyphName(info.codepoint)
+            g = glyf[gname]
+            if g.numberOfContours != 0:
+                ymax = max(ymax, g.yMax + pos.y_offset)
+                ymin = min(ymin, g.yMin + pos.y_offset)
+    return ymin, ymax
+
+
+def _ensure_smart_dropout(tt: TTFont):
+    """Add minimal unhinted prep + gasp tables (matching gftools fix-nonhinting)."""
+    from fontTools.ttLib import newTable
+    from fontTools.ttLib.tables import ttProgram
+
+    prep = newTable("prep")
+    prog = ttProgram.Program()
+    prog.fromAssembly(["PUSHW[ ]", "511", "SCANCTRL[ ]", "PUSHB[ ]", "4", "SCANTYPE[ ]"])
+    prep.program = prog
+    tt["prep"] = prep
+    if "maxp" in tt and tt["maxp"].tableVersion >= 0x00010000:
+        tt["maxp"].maxStackElements = max(getattr(tt["maxp"], "maxStackElements", 0), 1)
+    gasp = newTable("gasp")
+    gasp.gaspRange = {0xFFFF: 0x000F}
+    tt["gasp"] = gasp
+
+
+def _preserve_or_fill_feature_names(tt: TTFont, kept_hi: list):
+    """Keep nameID >= 256 entries and fill any GSUB FeatureParams UINameID still missing."""
+    nt = tt["name"]
+    for rec in kept_hi:
+        if nt.getName(rec.nameID, rec.platformID, rec.platEncID, rec.langID) is None:
+            nt.names.append(rec)
+    if "GSUB" not in tt or not getattr(tt["GSUB"].table, "FeatureList", None):
+        return
+    have_ids = {r.nameID for r in nt.names}
+    for fr in tt["GSUB"].table.FeatureList.FeatureRecord:
+        fp = fr.Feature.FeatureParams
+        uid = getattr(fp, "UINameID", None) if fp is not None else None
+        if uid and uid not in have_ids:
+            tag = fr.FeatureTag
+            label = f"Stylistic Set {int(tag[2:]):d} (Alternates)" if tag.startswith("ss") and tag[2:].isdigit() else f"Feature {tag}"
+            nt.setName(label, uid, 3, 1, 0x409)
+            have_ids.add(uid)
+
+
 def finish(tt: TTFont, spec: dict):
     name, slug, version = spec["name"], spec["slug"], spec.get("version", "0.100")
     nt = tt["name"]
+    kept_hi = [r for r in nt.names if r.nameID >= 256]
     nt.names = []
-    copyright_ = spec.get("copyright") or (
-        "Copyright 2026 Robert Martin Campbell. Derived from Noto Sans Lao Looped, Noto Sans Thai Looped, "
-        "Noto Sans Khmer and Noto Sans (Copyright 2022 The Noto Project Authors).")
+    copyright_ = spec.get("copyright") or derive_copyright(spec)
     for nid, val in {0: copyright_, 1: name, 2: "Regular", 3: f"{version};NONE;{slug}-Regular",
                      4: f"{name} Regular", 5: f"Version {version}", 6: f"{slug}-Regular",
-                     9: "Robert Martin Campbell",
+                     8: "Robert Martin Campbell", 9: "Robert Martin Campbell",
                      13: "This Font Software is licensed under the SIL Open Font License, Version 1.1.",
                      14: "https://openfontlicense.org"}.items():
         nt.setName(val, nid, 3, 1, 0x409)
+    _preserve_or_fill_feature_names(tt, kept_hi)
     tt["head"].fontRevision = float(version)
     glyf = tt["glyf"]
     ymax = max(getattr(glyf[g], "yMax", 0) for g in tt.getGlyphOrder())
     ymin = min(getattr(glyf[g], "yMin", 0) for g in tt.getGlyphOrder())
+    s_ymin, s_ymax = _shaped_vertical_extents(tt)
+    asc = max(ymax, s_ymax, 1069) + 30
+    desc = max(-ymin, -s_ymin, 400) + 20
     os2, hhea = tt["OS/2"], tt["hhea"]
-    os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = 1069, -400, 0
-    os2.usWinAscent, os2.usWinDescent = max(ymax, 1069), max(-ymin, 400)
-    hhea.ascent, hhea.descent, hhea.lineGap = os2.usWinAscent, -os2.usWinDescent, 0
+    os2.usWeightClass = int(spec.get("weight_class", 400))
+    os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = asc, -desc, 0
+    os2.usWinAscent, os2.usWinDescent = asc, desc
+    hhea.ascent, hhea.descent, hhea.lineGap = asc, -desc, 0
     os2.fsSelection |= 1 << 7
     os2.achVendID = "NONE"
     tt["post"].formatType = 2.0
+    _ensure_smart_dropout(tt)
 
 
 if __name__ == "__main__":
